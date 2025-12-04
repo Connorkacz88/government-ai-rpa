@@ -132,3 +132,20 @@ This component simulates what a human analyst would produce after reading the do
 7. Optional API or User Interface Layer
 
 To support external systems, an API Gateway endpoint can expose document insights through a secure REST API. Alternatively, a lightweight front-end dashboard may allow analysts to view results, download reports, or track processing history.
+
+
+
+
+
+
+---------------------------------------------------------
+## 4. Set Up AWS Infrastructure
+
+**4.1. Create S3 Buckets**
+gov-ai-input-docs – raw PDFs
+gov-ai-output-reports – generated reports (optional)
+
+In S3 console:
+Create bucket → name → same region across all services.
+
+
