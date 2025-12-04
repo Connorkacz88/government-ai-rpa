@@ -69,3 +69,66 @@ Build templates for invoices, dashboards, etc.
 
 
 <img width="1280" height="720" alt="gov-ai-arch-design" src="https://github.com/user-attachments/assets/c94ffaac-8978-4b1b-ad40-58a4f35fd87f" />
+
+
+1. Document Ingestion (S3 Upload Trigger)
+
+The workflow begins when a user uploads a PDF document into an Amazon S3 bucket (gov-ai-input-docs). S3 acts as the durable intake layer for raw documents. Each upload automatically triggers the processing pipeline through an S3 event notification, ensuring the system operates without manual intervention.
+
+2. Text Extraction Layer (AWS Textract)
+
+A Lambda function retrieves the uploaded file from S3 and sends it to Amazon Textract, which performs OCR and structured text extraction. Textract ensures compatibility with both digital and scanned government documents, enabling consistent downstream processing regardless of source quality. Extracted text is returned to Lambda for AI analysis.
+
+3. AI Intelligence Layer (AWS Bedrock)
+
+Once text is extracted, the Lambda function sends the cleaned text to a selected AWS Bedrock foundation model (e.g., Claude, Titan, or Llama). Bedrock generates a structured JSON response containing:
+
+Executive summary
+
+Key topics
+
+Named entities
+
+Document classification
+
+Risk assessment
+
+Recommendations
+
+This AI layer represents the core analytical engine of the system, producing standardized insights that replace hours of manual analyst work.
+
+4. Data Storage Layer (DynamoDB)
+
+All AI-generated insights are stored in an Amazon DynamoDB table (GovDocInsights). This provides a scalable, low-latency data store capable of supporting large numbers of documents and fast retrieval. Each entry includes a unique document ID, metadata, timestamps, and all structured analysis results.
+
+5. Orchestration Layer (AWS Step Functions)
+
+For more complex or multi-step workflows, AWS Step Functions coordinates the pipeline:
+
+Text extraction
+
+AI analysis
+
+Data storage
+
+Error handling
+
+Retry logic
+
+Step Functions ensures reliability, traceability, and consistency in the processing workflow—important for government auditability.
+
+6. Automation & Report Generation Layer (RPA Component)
+
+A separate robotic process automation module—either implemented as a Python job, additional Lambda function, or EC2 scheduled task—pulls insights from DynamoDB and generates a polished, human-readable output. This includes:
+
+A formatted Word or PDF report
+
+A stakeholder-ready email summary
+
+Optional automated notifications
+
+This component simulates what a human analyst would produce after reading the document, delivering a fully automated end-product.
+
+7. Optional API or User Interface Layer
+
+To support external systems, an API Gateway endpoint can expose document insights through a secure REST API. Alternatively, a lightweight front-end dashboard may allow analysts to view results, download reports, or track processing history.
