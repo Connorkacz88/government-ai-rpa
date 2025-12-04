@@ -142,10 +142,145 @@ To support external systems, an API Gateway endpoint can expose document insight
 ## 4. Set Up AWS Infrastructure
 
 **4.1. Create S3 Buckets**
-gov-ai-input-docs – raw PDFs
-gov-ai-output-reports – generated reports (optional)
+- First Bucket Name: gov-ai-input-docs
+   - Where uploaded PDF's go
+- Second Bucket: gov-ai-output-reports
+  - Where AI generated reports go 
 
-In S3 console:
-Create bucket → name → same region across all services.
+**4.1.1 Create Bucket in S3 Console**
+- Create bucket
+
+**4.1.2 Configure the Input Bucket**
+
+Bucket Name
+
+Use globally unique names — here are safe options:
+
+gov-ai-input-docs-ckacz
+
+gov-ai-rpa-input-<random number>
+
+Or simply: gov-ai-input-docs (if available)
+
+This bucket stores all raw, uploaded government PDFs.
+
+Region
+
+Select the same region where you will run Lambda + Bedrock.
+Strong recommendation:
+
+us-east-1 (largest Bedrock support + easiest tutorials)
+
+Bucket Settings — Exactly What to Choose
+Block Public Access → KEEP EVERYTHING CHECKED
+
+Never allow public access.
+
+Bucket Versioning → OPTIONAL (off is fine)
+
+Turn on only if you want version history.
+
+Recommended: Leave OFF for now.
+
+Server-side Encryption → ENABLE
+
+Choose:
+
+AWS-managed key (SSE-S3) — simplest
+OR
+
+SSE-KMS if you want more security (not required for this project)
+
+Use SSE-S3 to avoid extra IAM complexity.
+
+Object Ownership → ACLs disabled (recommended)
+
+Default is correct.
+
+Advanced Settings → Keep Default
+
+Now click Create bucket.
+
+**4.1.3 Configure Bucket Folder Structure**
+Inside your original input bucket, create logical folders:
+
+/uploads/ → where your PDFs go
+
+/logs/ → (optional) where Lambda or pipeline logging might go
+
+
+**4.1.4 Set Up the Second Bucket (Output Bucket)**
+Repeat the same steps to create:
+
+Bucket Name:
+
+gov-ai-output-reports-ckacz
+
+gov-ai-rpa-output
+
+gov-ai-output-reports
+
+This will store:
+
+Generated Word/PDF summaries
+
+JSON output files
+
+Automated emails (optional)
+
+Any artifacts your RPA layer creates
+
+🛑 Do NOT enable public access.
+🛑 Do NOT allow ACLs.
+🟢 Enable server-side encryption.
+
+**Step 4.1.5 — Why Your S3 Buckets Matter in the Architecture**
+Your entire pipeline triggers off the input bucket:
+
+User uploads PDF → Lands in S3 gov-ai-input-docs → Triggers Lambda → AI Processing
+
+
+Your output bucket is used to make your project feel complete:
+
+AI summary → RPA script → Generates Word/PDF → Uploads to S3 gov-ai-output-reports
+
+
+This gives your solution a professional, production-like architecture.
+
+
+**Step 4.1.6 — Permissions You Need (IAM)**
+Your Lambda role must have:
+
+For Input Bucket:
+
+s3:GetObject
+
+s3:ListBucket
+
+For Output Bucket (optional):
+
+s3:PutObject
+
+You do NOT need delete permissions.
+
+When we get to the Lambda role section, I’ll help you attach the exact JSON IAM policy.
+
+
+**Step 4.1.7 — Testing Your Buckets (Important!)**
+Before moving on:
+
+Upload a random PDF into the input bucket
+
+Ensure you can see it in the S3 console
+
+Note the path:
+
+s3://gov-ai-input-docs/uploads/test.pdf
+
+
+We will use this exact path in the Lambda event trigger.
+
+
+
 
 
